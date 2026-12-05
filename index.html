@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel Logistics Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Plan: industrial signage. Condensed display type, deep teal ink, hi-vis amber accent. Top nav + three hash-routed views. */
+:root{--bg:#f3f5f4;--surface:#ffffff;--ink:#12211f;--muted:#5b6b68;--line:#d8dfdd;--brand:#0f4c47;--accent:#f2a81d;--accent-ink:#2a1d00;--ok:#1f8a4c;--warn:#c77700;--bad:#c4372f;--info:#2f6fb3;--soft:#e7eeec;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1514;--surface:#15201f;--ink:#e6eeec;--muted:#93a5a1;--line:#263533;--brand:#5fc2b6;--accent:#f5b53a;--accent-ink:#231800;--ok:#4cc27e;--warn:#f0a23b;--bad:#f07068;--info:#6fa8e6;--soft:#1b2a28;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1514;--surface:#15201f;--ink:#e6eeec;--muted:#93a5a1;--line:#263533;--brand:#5fc2b6;--accent:#f5b53a;--accent-ink:#231800;--ok:#4cc27e;--warn:#f0a23b;--bad:#f07068;--info:#6fa8e6;--soft:#1b2a28;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+h1,h2,h3,h4{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}.num{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);padding:9px 16px;border-radius:6px;cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink)}.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}.btn.primary:hover{filter:brightness(1.05)}.btn.sm{padding:5px 10px;font-size:13px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--muted);white-space:nowrap}.pill.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.pill.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent)}.pill.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}.pill.info{color:var(--info);background:color-mix(in srgb,var(--info) 14%,transparent)}
+.view{display:none}.view.on{display:block}.sample{font-size:12px;color:var(--muted);border:1px dashed var(--line);padding:2px 8px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--brand);color:#fff;position:sticky;top:0;z-index:20}
+:root[data-theme="dark"] .top{background:#0a2d2a}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .top{background:#0a2d2a}}
+.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:.04em;color:#fff;text-decoration:none}
+.logo i{width:28px;height:28px;background:var(--accent);clip-path:polygon(0 0,100% 50%,0 100%,25% 50%)}
+.nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}.nav a{color:#d6ebe8;text-decoration:none;padding:7px 12px;border-radius:5px;font-weight:500}
+.nav a:hover{background:rgba(255,255,255,.08)}.nav a.on{background:rgba(255,255,255,.14);color:#fff}
+@media (max-width:640px){.top .wrap{height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}.nav{margin-left:0}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#home"><i aria-hidden="true"></i>KESTREL</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#home" data-nav="home">Services</a>
+    <a href="#quote" data-nav="quote">Get a quote</a>
+    <a href="#dashboard" data-nav="dashboard">Operations dashboard</a>
+  </nav>
+</div></header>
+
+<!-- ================= LANDING ================= -->
+<style>
+.hero{background:linear-gradient(180deg,var(--brand) 0,var(--brand) 62%,var(--bg) 62%);color:#fff;padding:56px 0 0}
+:root[data-theme="dark"] .hero{background:linear-gradient(180deg,#0a2d2a 0,#0a2d2a 62%,var(--bg) 62%)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero{background:linear-gradient(180deg,#0a2d2a 0,#0a2d2a 62%,var(--bg) 62%)}}
+.hero-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:end}
+.hero h1{font-size:clamp(40px,6vw,72px);text-transform:uppercase}.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:#cfe5e1;max-width:56ch;font-size:17px;margin:18px 0 28px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.qq{background:var(--surface);color:var(--ink);border-radius:10px;padding:22px;box-shadow:0 18px 40px -20px rgba(0,0,0,.45);border-top:4px solid var(--accent)}
+.qq h2{font-size:26px;margin-bottom:14px}.qq .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+.fld input,.fld select,.fld textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;color:var(--ink);font-size:14px;width:100%}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:44px 0 0}
+.kpi{background:var(--surface);padding:20px 22px}.kpi b{display:block;font-family:var(--display);font-size:40px;line-height:1;color:var(--ink)}.kpi span{color:var(--muted);font-size:13px}
+.svc-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:64px 0 22px;flex-wrap:wrap}.svc-head h2{font-size:40px;text-transform:uppercase}
+.svcs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.svc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.svc .code{font-family:var(--mono);font-size:12px;color:var(--brand);font-weight:500}.svc h3{font-size:26px}.svc p{margin:0;color:var(--muted);font-size:14px}
+.svc ul{margin:0;padding:0;list-style:none;font-size:14px;display:grid;gap:6px}.svc li{padding-left:16px;position:relative}.svc li::before{content:"";position:absolute;left:0;top:9px;width:8px;height:2px;background:var(--accent)}
+.svc .metric{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.svc .metric b{color:var(--ink);font-family:var(--mono)}
+.cta-band{margin:56px 0 64px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.cta-band h3{font-size:30px}.cta-band p{margin:6px 0 0;color:var(--muted)}
+@media (max-width:960px){.hero-grid{grid-template-columns:1fr}.svcs{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}.hero{background:var(--brand)!important;padding-bottom:28px}}
+@media (max-width:560px){.svcs{grid-template-columns:1fr}.qq .row{grid-template-columns:1fr}}
+</style>
+<main id="v-home" class="view">
+  <section class="hero"><div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">All 47 counties · Kampala · Kigali · Dar es Salaam</div>
+        <h1>Freight, stock and returns <em>on one manifest</em>.</h1>
+        <p>Kestrel moves containers off the Northern Corridor, stores them in bonded and ambient warehouses, picks and packs your orders, and brings back what customers return. You see every step in one dashboard.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;padding-bottom:40px">
+          <a class="btn primary" href="#quote">Start a full quote</a>
+          <a class="btn" href="#dashboard" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">View demo dashboard</a>
+        </div>
+      </div>
+      <form class="qq" id="qqForm" aria-label="Quick quote">
+        <h2>Quick quote</h2>
+        <div class="row">
+          <label class="fld" for="qqSvc">Service
+            <select id="qqSvc">
+              <option value="transport">Transportation</option><option value="warehouse">Warehousing &amp; Inventory</option>
+              <option value="fulfillment">Order Fulfillment</option><option value="returns">Reverse Logistics</option>
+            </select></label>
+          <label class="fld" for="qqWeight">Weight (kg)<input id="qqWeight" type="number" min="1" value="4200"></label>
+        </div>
+        <div class="row">
+          <label class="fld" for="qqFrom">Origin<select id="qqFrom"></select></label>
+          <label class="fld" for="qqTo">Destination<select id="qqTo"></select></label>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap">
+          <div><div style="font-size:12px;color:var(--muted)">Indicative from</div><div id="qqPrice" class="mono" style="font-size:26px;font-weight:500">—</div></div>
+          <button class="btn primary" type="submit">Continue in quote wizard →</button>
+        </div>
+      </form>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b>98.4%</b><span>On-time delivery, trailing 90 days</span></div>
+      <div class="kpi"><b>62,000 m²</b><span>Warehouse space across 3 sites</span></div>
+      <div class="kpi"><b>99.7%</b><span>Pick accuracy, scanned at pack-out</span></div>
+      <div class="kpi"><b>4.1 days</b><span>Average return-to-restock time</span></div>
+    </div>
+    <p class="sample" style="display:inline-block;margin-top:10px;color:var(--muted)">Sample brand and figures for demonstration</p>
+  </div></section>
+
+  <section class="wrap">
+    <div class="svc-head"><h2>Four services, one contract</h2><p style="color:var(--muted);max-width:48ch;margin:0">Use one service or chain them together. Inventory received from a truck becomes available to pick the same day.</p></div>
+    <div class="svcs">
+      <article class="svc"><span class="code">SVC-01</span><h3>Transportation</h3><p>Full and part truckloads, container drayage from Mombasa port, and cross-border runs with customs clearance.</p>
+        <ul><li>FTL, LTL and 20'/40' containers</li><li>GPS tracking with ETA alerts</li><li>Bonded transit to Uganda and Rwanda</li></ul>
+        <div class="metric"><span>Active fleet</span><b>214 trucks</b></div></article>
+      <article class="svc"><span class="code">SVC-02</span><h3>Warehousing &amp; Inventory</h3><p>Ambient, cold-chain and bonded storage with live stock counts and reorder alerts on every SKU.</p>
+        <ul><li>Pallet, shelf and bulk storage</li><li>Cycle counts every week</li><li>2–8 °C pharma-grade cold rooms</li></ul>
+        <div class="metric"><span>Pallet positions</span><b>38,500</b></div></article>
+      <article class="svc"><span class="code">SVC-03</span><h3>Order Fulfillment</h3><p>Pick, pack and dispatch for e-commerce and B2B orders, connected to your store or ERP.</p>
+        <ul><li>Same-day cut-off at 14:00 EAT</li><li>Kitting and branded packaging</li><li>Last-mile partners in 40 towns</li></ul>
+        <div class="metric"><span>Orders / day</span><b>11,800</b></div></article>
+      <article class="svc"><span class="code">SVC-04</span><h3>Reverse Logistics</h3><p>Return authorisations, collection, inspection and grading, then restock, refurbish or recycle.</p>
+        <ul><li>Customer self-service RMA</li><li>A/B/C condition grading with photos</li><li>Credit triggers back to your ERP</li></ul>
+        <div class="metric"><span>Returns graded / mo</span><b>27,300</b></div></article>
+    </div>
+    <div class="cta-band">
+      <div><h3>Get a priced quote in under two minutes</h3><p>Pick a service, enter your cargo or inventory, and see the cost line by line.</p></div>
+      <a class="btn primary" href="#quote">Open quote wizard</a>
+    </div>
+  </section>
+</main>
+
+<!-- ================= QUOTE WIZARD ================= -->
+<style>
+.pagehead{padding:34px 0 20px;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}.pagehead h1{font-size:44px;text-transform:uppercase}.pagehead p{margin:4px 0 0;color:var(--muted)}
+.wz{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start;padding-bottom:60px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px;list-style:none;padding:0}
+.steps li{border-top:4px solid var(--line);padding-top:8px;font-size:13px;color:var(--muted);cursor:default}
+.steps li b{display:block;font-family:var(--mono);font-size:11px;font-weight:500}.steps li.done{border-color:var(--brand);color:var(--ink);cursor:pointer}.steps li.cur{border-color:var(--accent);color:var(--ink);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px}.panel h2{font-size:28px;margin-bottom:4px}.panel .sub{color:var(--muted);margin:0 0 18px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{border:1px solid var(--line);border-radius:8px;padding:16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;background:var(--bg)}
+.choice:hover{border-color:var(--brand)}.choice input{margin-top:4px;accent-color:var(--brand)}.choice b{font-family:var(--display);font-size:21px;display:block}.choice span{font-size:13px;color:var(--muted)}
+.choice:has(input:checked){border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--surface)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.toggles{display:grid;gap:10px;margin-top:16px}.tog{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}.tog input{accent-color:var(--brand);margin-top:4px}.tog small{display:block;color:var(--muted)}
+.wz-foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.est{position:sticky;top:80px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.est header{background:var(--soft);padding:14px 18px;display:flex;justify-content:space-between;align-items:center}.est header h3{font-size:20px}
+.est table{width:100%;border-collapse:collapse;font-size:14px}.est td{padding:8px 18px;border-bottom:1px solid var(--line)}.est td:last-child{text-align:right;font-family:var(--mono)}
+.est .tot td{font-weight:600;font-size:16px;border-bottom:0}.est .tot td:last-child{font-size:22px;color:var(--brand)}
+.est .meta{padding:12px 18px;font-size:12px;color:var(--muted);background:var(--bg)}
+.review dl{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;margin:0}.review dt{color:var(--muted)}.review dd{margin:0;font-weight:500}
+.done-box{text-align:center;padding:30px 10px}.done-box .mono{font-size:22px;color:var(--brand)}
+.err{color:var(--bad);font-size:13px;margin-top:10px;min-height:1em}
+@media (max-width:900px){.wz{grid-template-columns:1fr}.est{position:static}}
+@media (max-width:560px){.choices,.grid2,.grid3{grid-template-columns:1fr}.review dl{grid-template-columns:1fr}.steps li{font-size:11px}}
+</style>
+<main id="v-quote" class="view"><div class="wrap">
+  <div class="pagehead"><div><h1>Quote wizard</h1><p>Four steps. The estimate on the right updates as you go.</p></div><span class="sample">Rates are sample figures in Kenya shillings</span></div>
+  <div class="wz">
+    <div>
+      <ol class="steps" id="stepBar"></ol>
+      <form class="panel" id="wzForm" novalidate>
+        <div id="wzBody"></div>
+        <div class="err" id="wzErr" role="alert"></div>
+        <div class="wz-foot" id="wzFoot">
+          <button type="button" class="btn" id="wzBack">← Back</button>
+          <button type="submit" class="btn primary" id="wzNext">Continue →</button>
+        </div>
+      </form>
+    </div>
+    <aside class="est" aria-live="polite">
+      <header><h3>Estimated cost</h3><span class="pill" id="estSvc">—</span></header>
+      <table><tbody id="estRows"></tbody></table>
+      <div class="meta" id="estMeta">Valid 14 days. Excludes duties and VAT (16%).</div>
+    </aside>
+  </div>
+</div></main>
+
+<!-- ================= DASHBOARD ================= -->
+<style>
+.dash{display:grid;gap:18px;padding-bottom:60px}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.tile span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.tile b{display:block;font-family:var(--display);font-size:32px;line-height:1.1}.tile small{font-size:12px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}.card-h h2{font-size:24px;text-transform:uppercase}.card-h .tag{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.map{width:100%;height:auto;display:block;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
+.map .route{stroke:var(--line);stroke-width:3;fill:none}.map .route.act{stroke:var(--brand);stroke-dasharray:6 5;opacity:.7}
+.map .city circle{fill:var(--surface);stroke:var(--ink);stroke-width:2}.map .city text{font:600 12px var(--body);fill:var(--ink)}
+.map .trk{cursor:pointer}.map .trk text{font:500 10px var(--mono);fill:var(--ink)}
+.tl{display:grid;gap:8px;max-height:430px;overflow:auto;padding-right:4px}
+.shp{border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:8px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.shp.sel{box-shadow:inset 0 0 0 1px var(--accent);border-left-color:var(--accent)}.shp.late{border-left-color:var(--bad)}
+.shp-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.shp-route{font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;background:var(--brand)}
+.legs{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--mono)}.legs .on{color:var(--ink);font-weight:500}
+.whs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.wh{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg)}.wh h3{font-size:20px}.wh .cap{font-family:var(--display);font-size:30px}
+.wh .bar{height:10px}.wh .split{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}table.t th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}table.t tr.low td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.scroll{overflow-x:auto}.lvl{display:flex;align-items:center;gap:8px;min-width:140px}.lvl .bar{flex:1;margin:0}
+.filters{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kan{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.col{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:180px;display:flex;flex-direction:column;gap:8px}
+.col h3{font-size:18px;display:flex;justify-content:space-between;align-items:center}.col h3 span{font-family:var(--mono);font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.ord{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;font-size:13px;display:grid;gap:4px}
+.ord .r{display:flex;justify-content:space-between;align-items:center;gap:6px}.ord .pri{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}.ord .pri.hi{background:var(--bad)}.ord .pri.ex{background:var(--accent)}
+.rl{display:grid;grid-template-columns:320px 1fr;gap:18px}
+.rl form{display:grid;gap:10px;align-content:start;border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg)}.rl form h3{font-size:20px}
+.modal{position:fixed;inset:0;background:rgba(5,15,14,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.modal.on{display:flex}
+.modal .box{background:var(--surface);border-radius:10px;max-width:480px;width:100%;padding:22px;border-top:4px solid var(--accent);display:grid;gap:12px}.modal h3{font-size:26px}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}.toast.on{opacity:1}
+@media (max-width:1060px){.row2,.rl{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){.kan{grid-template-columns:1fr 1fr}.whs{grid-template-columns:1fr}.strip{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.kan{grid-template-columns:1fr}}
+</style>
+<main id="v-dashboard" class="view"><div class="wrap">
+  <div class="pagehead"><div><h1>Operations</h1><p>Account: <b>Savanna Home Goods Ltd</b> · <span id="nowStamp" class="mono"></span></p></div><span class="sample">Sample client and data</span></div>
+  <div class="dash">
+    <div class="strip" id="strip"></div>
+
+    <div class="row2">
+      <section class="card">
+        <div class="card-h"><h2>Active shipments</h2><span class="tag">Corridor schematic · not to scale</span></div>
+        <svg class="map" id="map" viewBox="0 0 640 440" role="img" aria-label="Map of active shipments between East African hubs"></svg>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>Shipment timeline</h2><div class="filters" id="shpFilter"></div></div>
+        <div class="tl" id="tl"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-h"><h2>Warehouse capacity &amp; stock</h2><div class="filters" id="stockFilter"></div></div>
+      <div class="whs" id="whs"></div>
+      <div class="scroll"><table class="t"><thead><tr><th>SKU</th><th>Item</th><th>Site</th><th>On hand</th><th>Level vs reorder point</th><th>Status</th><th></th></tr></thead><tbody id="stock"></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Order fulfillment queue</h2><span class="tag">Move an order to the next stage with its arrow button</span></div>
+      <div class="kan" id="kan"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Reverse logistics</h2><span class="tag">Start, track and inspect customer returns</span></div>
+      <div class="rl">
+        <form id="rmaForm">
+          <h3>Start a return</h3>
+          <label class="fld" for="rmaOrder">Original order
+            <select id="rmaOrder"></select></label>
+          <label class="fld" for="rmaQty">Units<input id="rmaQty" type="number" min="1" value="1"></label>
+          <label class="fld" for="rmaReason">Reason
+            <select id="rmaReason"><option>Damaged in transit</option><option>Wrong item sent</option><option>Customer changed mind</option><option>Defective</option><option>Arrived late</option></select></label>
+          <label class="fld" for="rmaPick">Collection
+            <select id="rmaPick"><option>Courier pickup from customer</option><option>Drop-off at Kestrel point</option></select></label>
+          <button class="btn primary" type="submit">Create return authorisation</button>
+        </form>
+        <div class="scroll"><table class="t"><thead><tr><th>RMA</th><th>Order / item</th><th>Reason</th><th>Stage</th><th>Grade</th><th>Outcome</th><th></th></tr></thead><tbody id="rmas"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+</div></main>
+
+<div class="modal" id="insp" role="dialog" aria-modal="true" aria-labelledby="inspTitle">
+  <form class="box" id="inspForm">
+    <h3 id="inspTitle">Inspect return</h3>
+    <div id="inspInfo" style="color:var(--muted);font-size:14px"></div>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="fld" style="margin-bottom:6px">Condition grade</legend>
+      <div class="grades">
+        <label class="choice" style="padding:10px"><input type="radio" name="grade" value="A" checked><div><b>A</b><span>Resellable as new</span></div></label>
+        <label class="choice" style="padding:10px"><input type="radio" name="grade" value="B"><div><b>B</b><span>Needs repair or repack</span></div></label>
+        <label class="choice" style="padding:10px"><input type="radio" name="grade" value="C"><div><b>C</b><span>Not repairable</span></div></label>
+      </div></fieldset>
+    <label class="fld" for="inspNote">Inspector notes<textarea id="inspNote" rows="2" placeholder="e.g. outer carton crushed, unit intact"></textarea></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="inspCancel">Cancel</button><button class="btn primary" type="submit">Save grade and route</button></div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const FX=129; /* assumed KES per USD; base rates below are in USD */
+const ksh=n=>'KSh '+Math.round(n*FX).toLocaleString('en-US');
+const kshRaw=n=>'KSh '+Math.round(n).toLocaleString('en-US');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- reference data ---------- */
+const CITIES={MBA:{n:'Mombasa',x:560,y:330},NBO:{n:'Nairobi',x:430,y:230},ELD:{n:'Eldoret',x:310,y:150},KLA:{n:'Kampala',x:160,y:120},KGL:{n:'Kigali',x:110,y:300},DAR:{n:'Dar es Salaam',x:470,y:410}};
+/* All 47 Kenyan counties with their main town, plus cross-border hubs. [code, town, county, lat, lon] */
+const LOCS=[
+['MBA','Mombasa','Mombasa',-4.04,39.67],['KWL','Kwale','Kwale',-4.17,39.45],['KLF','Kilifi','Kilifi',-3.63,39.85],['HOL','Hola','Tana River',-1.50,40.03],
+['LAU','Lamu','Lamu',-2.27,40.90],['VOI','Voi','Taita-Taveta',-3.39,38.56],['GRS','Garissa','Garissa',-0.45,39.65],['WJR','Wajir','Wajir',1.75,40.06],
+['MDR','Mandera','Mandera',3.94,41.86],['MRS','Marsabit','Marsabit',2.33,37.99],['ISL','Isiolo','Isiolo',0.35,37.58],['MRU','Meru','Meru',0.05,37.65],
+['CHK','Chuka','Tharaka-Nithi',-0.33,37.65],['EMB','Embu','Embu',-0.54,37.45],['KTI','Kitui','Kitui',-1.37,38.01],['MKS','Machakos','Machakos',-1.52,37.26],
+['WTE','Wote','Makueni',-1.78,37.63],['OLK','Ol Kalou','Nyandarua',-0.27,36.38],['NYR','Nyeri','Nyeri',-0.42,36.95],['KRG','Kerugoya','Kirinyaga',-0.50,37.28],
+['MRG',"Murang'a","Murang'a",-0.72,37.15],['KMB','Kiambu','Kiambu',-1.17,36.83],['LOD','Lodwar','Turkana',3.12,35.60],['KPG','Kapenguria','West Pokot',1.24,35.11],
+['MRL','Maralal','Samburu',1.10,36.70],['KTL','Kitale','Trans Nzoia',1.02,35.00],['ELD','Eldoret','Uasin Gishu',0.51,35.27],['ITN','Iten','Elgeyo-Marakwet',0.67,35.51],
+['KPS','Kapsabet','Nandi',0.20,35.10],['KBN','Kabarnet','Baringo',0.49,35.74],['NYK','Nanyuki','Laikipia',0.01,37.07],['NKR','Nakuru','Nakuru',-0.30,36.07],
+['NRK','Narok','Narok',-1.08,35.87],['KJD','Kajiado','Kajiado',-1.85,36.78],['KRC','Kericho','Kericho',-0.37,35.28],['BMT','Bomet','Bomet',-0.78,35.34],
+['KKG','Kakamega','Kakamega',0.28,34.75],['MBL','Mbale','Vihiga',0.08,34.72],['BGM','Bungoma','Bungoma',0.56,34.56],['BSA','Busia','Busia',0.46,34.11],
+['SYA','Siaya','Siaya',0.06,34.29],['KIS','Kisumu','Kisumu',-0.09,34.77],['HMB','Homa Bay','Homa Bay',-0.53,34.46],['MGR','Migori','Migori',-1.06,34.47],
+['KSI','Kisii','Kisii',-0.68,34.77],['NYM','Nyamira','Nyamira',-0.56,34.94],['NBO','Nairobi','Nairobi',-1.29,36.82],
+['KLA','Kampala','Uganda',0.35,32.58,1],['KGL','Kigali','Rwanda',-1.95,30.06,1],['DAR','Dar es Salaam','Tanzania',-6.80,39.28,1]];
+const LOC=Object.fromEntries(LOCS.map(l=>[l[0],{n:l[1],county:l[2],lat:l[3],lon:l[4],x:!!l[5]}]));
+const nm=c=>LOC[c]?LOC[c].n:c;
+/* Road distance estimate: straight-line distance x 1.3 road factor, rounded to 5 km */
+function km(a,b){const A=LOC[a],B=LOC[b];if(!A||!B)return 800;if(a===b)return 25;const r=Math.PI/180,dLa=(B.lat-A.lat)*r,dLo=(B.lon-A.lon)*r;
+  const h=Math.sin(dLa/2)**2+Math.cos(A.lat*r)*Math.cos(B.lat*r)*Math.sin(dLo/2)**2;return Math.max(25,Math.round(6371*2*Math.asin(Math.sqrt(h))*1.3/5)*5)}
+const SVC={transport:'Transportation',warehouse:'Warehousing & Inventory',fulfillment:'Order Fulfillment',returns:'Reverse Logistics'};
+
+/* ---------- router ---------- */
+const VIEWS=['home','quote','dashboard'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===v));window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- pricing ---------- */
+function price(q){const L=[];let svcName=SVC[q.service];
+  if(q.service==='transport'){const d=km(q.from,q.to);const t=q.weight/1000;
+    const mode=q.load==='ftl'?{base:1.45,label:'Full truckload'}:q.load==='c40'?{base:1.9,label:"40' container"}:q.load==='c20'?{base:1.6,label:"20' container"}:{base:0.0,label:'Part load'};
+    const line=q.load==='ltl'?d*t*0.11+120:d*mode.base;L.push([`${mode.label} · ${d.toLocaleString()} km`,line]);
+    L.push(['Fuel surcharge (12%)',line*.12]);
+    if((LOC[q.to]&&LOC[q.to].x)||(LOC[q.from]&&LOC[q.from].x))L.push(['Border clearance & bond',260]);
+    if(q.pickup==='door')L.push(['Door pickup',85]);
+    if(q.temp)L.push(['Reefer unit (2–8 °C)',line*.28]);
+    if(q.express)L.push(['Express dispatch (< 24 h)',line*.22]);
+    if(q.insure)L.push(['Cargo insurance (0.35% of value)',q.value/FX*.0035]);
+  }else if(q.service==='warehouse'){const r=q.storage==='cold'?14.5:q.storage==='bonded'?9.8:6.2;
+    L.push([`Storage · ${q.pallets} pallets × ${q.months} mo @ KSh ${Math.round(r*FX)}`,q.pallets*q.months*r]);
+    L.push([`Inbound handling (${q.pallets} pallets)`,q.pallets*4.5]);L.push(['Outbound handling (est. 60%)',q.pallets*.6*4.5]);
+    L.push(['WMS & live stock visibility',q.months*45]);
+    if(q.pickup==='door')L.push(['Inbound haulage to site',85+q.pallets*3]);
+    if(q.insure)L.push(['Stock insurance (0.2%/mo)',q.value/FX*.002*q.months]);
+  }else if(q.service==='fulfillment'){const pick=.62+Math.max(0,q.items-1)*.18;
+    L.push([`Pick & pack · ${q.orders.toLocaleString()} orders/mo`,q.orders*pick]);
+    L.push(['Packaging materials',q.orders*.34]);L.push([`SKU slotting (${q.skus} SKUs)`,q.skus*.4]);
+    L.push(['Storage for fulfillment stock',Math.ceil(q.skus/20)*6.2]);
+    if(q.express)L.push(['Same-day cut-off guarantee',q.orders*.12]);
+    if(q.insure)L.push(['Goods-in-transit cover',q.orders*.05]);
+  }else{const insp=q.inspect==='full'?2.1:q.inspect==='func'?1.35:.7;
+    L.push([`Collection · ${q.units.toLocaleString()} units/mo`,q.units*(q.pickup==='door'?1.9:.6)]);
+    L.push([`Inspection (${q.inspect==='full'?'full test & photos':q.inspect==='func'?'functional check':'visual check'})`,q.units*insp]);
+    L.push(['Restock / repack (est. 70%)',q.units*.7*.55]);L.push(['RMA portal & ERP credit sync',75]);
+    if(q.express)L.push(['48 h turnaround SLA',q.units*.3]);
+  }
+  const sub=L.reduce((a,b)=>a+b[1],0);const unit=q.service==='transport'?'per shipment':'per month';
+  return{lines:L,total:sub,unit,svcName}}
+
+/* ---------- quick quote ---------- */
+const cityOpts=(sel)=>{const o=l=>`<option value="${l[0]}"${l[0]===sel?' selected':''}>${l[1]} (${l[2]})</option>`;
+  const ke=LOCS.filter(l=>!l[5]).sort((x,y)=>x[2].localeCompare(y[2]));
+  return`<optgroup label="Kenya · 47 counties (town, county)">${ke.map(o).join('')}</optgroup><optgroup label="Cross-border">${LOCS.filter(l=>l[5]).map(o).join('')}</optgroup>`};
+const whOpts=(sel)=>['NBO','MBA','KLA'].map(k=>`<option value="${k}"${k===sel?' selected':''}>${nm(k)}</option>`).join('');
+$('#qqFrom').innerHTML=cityOpts('MBA');$('#qqTo').innerHTML=cityOpts('KLA');
+function qqUpdate(){const s=$('#qqSvc').value;const p=price({...Q,service:s,weight:+$('#qqWeight').value||1,from:$('#qqFrom').value,to:$('#qqTo').value});$('#qqPrice').textContent=ksh(p.total)+' '+(s==='transport'?'':'/mo')}
+['#qqSvc','#qqWeight','#qqFrom','#qqTo'].forEach(s=>$(s).addEventListener('input',qqUpdate));
+$('#qqForm').addEventListener('submit',e=>{e.preventDefault();Object.assign(Q,{service:$('#qqSvc').value,weight:+$('#qqWeight').value||1000,from:$('#qqFrom').value,to:$('#qqTo').value});step=1;renderWz();location.hash='quote'});
+
+/* ---------- wizard ---------- */
+const Q={service:'transport',from:'MBA',to:'KLA',weight:4200,load:'ftl',cargo:'General merchandise',value:4900000,pallets:120,months:6,storage:'ambient',orders:3500,items:2,skus:240,units:800,inspect:'func',pickup:'door',date:'2026-12-09',insure:true,express:false,temp:false,company:'',email:''};
+let step=0,submitted=null;const STEPS=['Service','Cargo / inventory','Pickup & options','Review'];
+const F=(id,label,html)=>`<label class="fld" for="${id}">${label}${html}</label>`;
+const inp=(k,type='number',extra='')=>`<input id="w_${k}" data-k="${k}" type="${type}" value="${Q[k]}" ${extra}>`;
+const sel=(k,opts)=>`<select id="w_${k}" data-k="${k}">${opts.map(([v,l])=>`<option value="${v}"${Q[k]==v?' selected':''}>${l}</option>`).join('')}</select>`;
+const tog=(k,t,s)=>`<label class="tog"><input type="checkbox" data-k="${k}" ${Q[k]?'checked':''}><div><b>${t}</b><small>${s}</small></div></label>`;
+function body(){
+  if(step===0)return`<h2>Which service do you need?</h2><p class="sub">You can add more services after this quote.</p><div class="choices">${Object.entries({transport:'Road freight, drayage and cross-border runs',warehouse:'Pallet storage with live stock levels',fulfillment:'Pick, pack and dispatch your orders',returns:'Collect, inspect and restock returns'}).map(([k,d],i)=>`<label class="choice"><input type="radio" name="svc" data-k="service" value="${k}" ${Q.service===k?'checked':''}><div><span class="mono">SVC-0${i+1}</span><b>${SVC[k]}</b><span>${d}</span></div></label>`).join('')}</div>`;
+  if(step===1){const s=Q.service;
+    if(s==='transport')return`<h2>Cargo details</h2><p class="sub">Weight and load type drive the line-haul rate.</p><div class="grid2">${F('w_load','Load type',sel('load',[['ftl','Full truckload (up to 28 t)'],['ltl','Part load (LTL)'],['c20',"20' container"],['c40',"40' container"]]))}${F('w_weight','Gross weight (kg)',inp('weight','number','min="1"'))}${F('w_cargo','Cargo description',inp('cargo','text'))}${F('w_value','Declared value (KSh)',inp('value','number','min="0"'))}</div>`;
+    if(s==='warehouse')return`<h2>Inventory details</h2><p class="sub">Tell us how much space you need and for how long.</p><div class="grid3">${F('w_pallets','Pallet positions',inp('pallets','number','min="1"'))}${F('w_months','Months',inp('months','number','min="1" max="36"'))}${F('w_storage','Storage type',sel('storage',[['ambient','Ambient'],['cold','Cold chain 2–8 °C'],['bonded','Customs bonded']]))}</div><div class="grid2" style="margin-top:14px">${F('w_cargo','Goods stored',inp('cargo','text'))}${F('w_value','Stock value (KSh)',inp('value','number','min="0"'))}</div>`;
+    if(s==='fulfillment')return`<h2>Order profile</h2><p class="sub">Volume and lines per order set the pick rate.</p><div class="grid3">${F('w_orders','Orders per month',inp('orders','number','min="1"'))}${F('w_items','Avg. items per order',inp('items','number','min="1"'))}${F('w_skus','Active SKUs',inp('skus','number','min="1"'))}</div>`;
+    return`<h2>Returns profile</h2><p class="sub">How many units come back, and how closely should we check them?</p><div class="grid2">${F('w_units','Returned units per month',inp('units','number','min="1"'))}${F('w_inspect','Inspection level',sel('inspect',[['visual','Visual check'],['func','Functional check'],['full','Full test with photos']]))}</div>`}
+  if(step===2){const s=Q.service;const route=s==='transport'?`<div class="grid3">${F('w_from','Origin',`<select id="w_from" data-k="from">${cityOpts(Q.from)}</select>`)}${F('w_to','Destination',`<select id="w_to" data-k="to">${cityOpts(Q.to)}</select>`)}${F('w_date','Pickup date',inp('date','date','min="2026-12-05"'))}</div>`:`<div class="grid2">${F('w_date','Start date',inp('date','date','min="2026-12-05"'))}${s==='warehouse'?F('w_from','Preferred site',`<select id="w_from" data-k="from">${whOpts(Q.from)}</select>`):''}</div>`;
+    return`<h2>Pickup &amp; options</h2><p class="sub">Choose how goods reach us and any extras.</p>${route}<div class="choices" style="margin-top:16px">
+    <label class="choice"><input type="radio" name="pk" data-k="pickup" value="door" ${Q.pickup==='door'?'checked':''}><div><b>${s==='returns'?'Courier collects':'Door pickup'}</b><span>We collect from your site or customer</span></div></label>
+    <label class="choice"><input type="radio" name="pk" data-k="pickup" value="drop" ${Q.pickup==='drop'?'checked':''}><div><b>Drop-off</b><span>You deliver to a Kestrel hub</span></div></label></div>
+    <div class="toggles">${s!=='returns'?tog('insure','Insurance','Covers loss or damage up to declared value'):''}${tog('express',s==='transport'?'Express dispatch':s==='returns'?'48 h turnaround':'Same-day guarantee','Priority handling, faster SLA')}${s==='transport'?tog('temp','Temperature controlled','Reefer truck held at 2–8 °C'):''}</div>`}
+  if(submitted)return`<div class="done-box"><h2>Quote saved</h2><p class="sub" style="margin:10px 0">Reference <span class="mono">${submitted}</span>. A Kestrel account manager will confirm within 2 working hours.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn" id="newQ">Start another quote</button><a class="btn primary" href="#dashboard">Go to dashboard</a></div></div>`;
+  const p=price(Q);const s=Q.service;const rows=[['Service',SVC[s]]];
+  if(s==='transport')rows.push(['Route',`${nm(Q.from)} → ${nm(Q.to)} (≈${km(Q.from,Q.to).toLocaleString()} km)`],['Load',`${Q.load.toUpperCase()} · ${Number(Q.weight).toLocaleString()} kg`],['Cargo',`${Q.cargo} · ${kshRaw(Q.value)}`]);
+  if(s==='warehouse')rows.push(['Space',`${Q.pallets} pallets × ${Q.months} months, ${Q.storage}`],['Site',nm(['NBO','MBA','KLA'].includes(Q.from)?Q.from:'NBO')],['Goods',Q.cargo]);
+  if(s==='fulfillment')rows.push(['Volume',`${Number(Q.orders).toLocaleString()} orders/mo, ${Q.items} items each`],['SKUs',Q.skus]);
+  if(s==='returns')rows.push(['Volume',`${Number(Q.units).toLocaleString()} units/mo`],['Inspection',Q.inspect]);
+  rows.push(['Start',new Date(Q.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})],['Pickup',Q.pickup==='door'?'Collected by Kestrel':'Drop-off at hub'],['Extras',[Q.insure&&s!=='returns'?'Insurance':'',Q.express?'Express':'',Q.temp&&s==='transport'?'Cold chain':''].filter(Boolean).join(', ')||'None']);
+  return`<h2>Review your quote</h2><p class="sub">Estimated total <b class="mono">${ksh(p.total)}</b> ${p.unit}. Add your details to save it.</p><div class="review"><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div><div class="grid2" style="margin-top:18px">${F('w_company','Company name',inp('company','text','placeholder="Your company" required'))}${F('w_email','Work email',inp('email','email','placeholder="name@company.co.ke" required'))}</div>`}
+function renderEst(){const p=price(Q);$('#estSvc').textContent=SVC[Q.service];
+  const vat=p.total*.16;$('#estRows').innerHTML=p.lines.map(l=>`<tr><td>${l[0]}</td><td>${ksh(l[1])}</td></tr>`).join('')+`<tr><td style="color:var(--muted)">VAT 16% (shown separately)</td><td style="color:var(--muted)">${ksh(vat)}</td></tr><tr class="tot"><td>Total excl. VAT<br><small style="font-weight:400;color:var(--muted)">${p.unit}</small></td><td>${ksh(p.total)}</td></tr>`}
+function renderWz(){$('#stepBar').innerHTML=STEPS.map((s,i)=>`<li class="${i<step?'done':''} ${i===step?'cur':''}" data-step="${i}"><b>STEP ${i+1}</b>${s}</li>`).join('');
+  $('#wzBody').innerHTML=body();$('#wzErr').textContent='';$('#wzBack').style.visibility=step&&!submitted?'visible':'hidden';
+  $('#wzFoot').style.display=submitted?'none':'flex';$('#wzNext').textContent=step===3?'Save quote':'Continue →';renderEst();
+  const nq=$('#newQ');if(nq)nq.onclick=()=>{submitted=null;step=0;renderWz()}}
+$('#wzBody').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const t=e.target;
+  Q[k]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(0,+t.value):t.value;if(k==='service'){Q.pickup='door'}renderEst()});
+$('#stepBar').addEventListener('click',e=>{const li=e.target.closest('li.done');if(li&&!submitted){step=+li.dataset.step;renderWz()}});
+$('#wzBack').onclick=()=>{if(step>0){step--;renderWz()}};
+$('#wzForm').addEventListener('submit',e=>{e.preventDefault();const err=$('#wzErr');
+  if(step===1){const need={transport:['weight'],warehouse:['pallets','months'],fulfillment:['orders','items','skus'],returns:['units']}[Q.service];if(need.some(k=>!(+Q[k]>0))){err.textContent='Enter a number above zero in every field to continue.';return}}
+  if(step===2&&Q.service==='transport'&&Q.from===Q.to){err.textContent='Origin and destination are the same. Choose a different destination.';return}
+  if(step===3){if(!Q.company.trim()||!/^\S+@\S+\.\S+$/.test(Q.email)){err.textContent='Add your company name and a valid work email to save the quote.';return}
+    submitted='KQ-'+(26000+Math.floor(Math.random()*9000));renderWz();toast('Quote '+submitted+' saved');return}
+  step++;renderWz()});
+
+/* ---------- dashboard data (sample) ---------- */
+const NOW=new Date('2026-12-05T07:20:00+03:00');
+const STAGES=['Booked','Picked up','In transit','At border','Delivered'];
+const SHIP=[
+ {id:'KST-48211',from:'MBA',to:'KLA',stage:2,p:.38,eta:'Dec 7, 16:00',cargo:'40\' container · Furniture',late:false},
+ {id:'KST-48207',from:'MBA',to:'NBO',stage:2,p:.72,eta:'Dec 5, 14:30',cargo:'FTL · Kitchenware',late:false},
+ {id:'KST-48196',from:'NBO',to:'KGL',stage:3,p:.64,eta:'Dec 6, 11:00',cargo:'LTL · Textiles',late:true,note:'Held at Malaba, documents query'},
+ {id:'KST-48230',from:'NBO',to:'DAR',stage:1,p:.08,eta:'Dec 7, 09:00',cargo:'FTL · Small appliances',late:false},
+ {id:'KST-48188',from:'ELD',to:'KLA',stage:2,p:.55,eta:'Dec 5, 19:00',cargo:'Reefer · Dairy',late:false},
+ {id:'KST-48174',from:'MBA',to:'NBO',stage:4,p:1,eta:'Delivered Dec 4, 17:42',cargo:'20\' container · Ceramics',late:false},
+ {id:'KST-48235',from:'MBA',to:'ELD',stage:0,p:0,eta:'Dec 8, 12:00',cargo:'FTL · Mattresses',late:false}];
+const WH=[{id:'NBO',n:'Nairobi ICD · Embakasi',cap:24000,used:20160,cold:62},{id:'MBA',n:'Mombasa · Changamwe',cap:26000,used:16900,cold:48},{id:'KLA',n:'Kampala · Namanve',cap:12000,used:11160,cold:91}];
+const STOCK=[
+ {sku:'SHG-1042',n:'Ceramic dinner set, 18 pc',site:'NBO',qty:142,rop:300,max:1200},
+ {sku:'SHG-2210',n:'Bamboo bath towel, grey',site:'NBO',qty:2840,rop:900,max:4000},
+ {sku:'SHG-3305',n:'Non-stick pan 28 cm',site:'MBA',qty:610,rop:500,max:2000},
+ {sku:'SHG-3311',n:'Pressure cooker 6 L',site:'MBA',qty:38,rop:250,max:900},
+ {sku:'SHG-4120',n:'Queen duvet, 400 TC',site:'KLA',qty:455,rop:200,max:800},
+ {sku:'SHG-5007',n:'Solar desk lamp',site:'NBO',qty:1190,rop:400,max:1600},
+ {sku:'SHG-5018',n:'Electric kettle 1.7 L',site:'KLA',qty:180,rop:220,max:900},
+ {sku:'SHG-6203',n:'Sisal storage basket',site:'MBA',qty:0,rop:150,max:600}];
+const ORDERS=[
+ {id:'SO-77812',c:'Jumia KE',items:3,pri:'ex',st:0,t:'06:58'},{id:'SO-77815',c:'Naivas Westlands',items:48,pri:'hi',st:0,t:'07:02'},{id:'SO-77816',c:'W. Otieno',items:1,pri:'',st:0,t:'07:05'},{id:'SO-77819',c:'Kilimall',items:2,pri:'',st:0,t:'07:11'},
+ {id:'SO-77801',c:'Carrefour TRM',items:120,pri:'hi',st:1,t:'06:12'},{id:'SO-77804',c:'A. Mwangi',items:2,pri:'ex',st:1,t:'06:30'},{id:'SO-77806',c:'Jumia UG',items:5,pri:'',st:1,t:'06:41'},
+ {id:'SO-77790',c:'Quickmart Kilimani',items:36,pri:'',st:2,t:'05:48'},{id:'SO-77794',c:'J. Achieng',items:1,pri:'',st:2,t:'05:55'},
+ {id:'SO-77771',c:'Simba Hotels',items:64,pri:'hi',st:3,t:'04:20'},{id:'SO-77776',c:'Kilimall',items:4,pri:'',st:3,t:'04:51'},{id:'SO-77779',c:'B. Kamau',items:2,pri:'ex',st:3,t:'05:03'}];
+const QSTG=['Pending','Picking','Packed','Dispatched'];
+const RSTG=['Authorised','Collected','In inspection','Closed'];
+const RMAS=[
+ {id:'RMA-3091',ord:'SO-77432',item:'Ceramic dinner set',qty:1,reason:'Damaged in transit',st:2,grade:'',out:''},
+ {id:'RMA-3088',ord:'SO-77310',item:'Electric kettle 1.7 L',qty:2,reason:'Defective',st:1,grade:'',out:''},
+ {id:'RMA-3084',ord:'SO-77255',item:'Queen duvet, 400 TC',qty:1,reason:'Customer changed mind',st:3,grade:'A',out:'Restocked'},
+ {id:'RMA-3079',ord:'SO-77190',item:'Non-stick pan 28 cm',qty:1,reason:'Wrong item sent',st:3,grade:'B',out:'Refurbish'},
+ {id:'RMA-3093',ord:'SO-77490',item:'Solar desk lamp',qty:3,reason:'Defective',st:0,grade:'',out:''}];
+
+let shpSel='KST-48196',shpFilt='Active',stockFilt='All';
+function lvl(s){return s.qty===0?'out':s.qty<s.rop?'low':s.qty>s.max*.9?'over':'ok'}
+
+function renderStrip(){const act=SHIP.filter(s=>s.stage<4).length,late=SHIP.filter(s=>s.late).length,low=STOCK.filter(s=>['low','out'].includes(lvl(s))).length;
+  const capU=WH.reduce((a,w)=>a+w.used,0),capT=WH.reduce((a,w)=>a+w.cap,0),open=ORDERS.filter(o=>o.st<3).length,rm=RMAS.filter(r=>r.st<3).length;
+  const T=[['Shipments in motion',act,late?`<span class="pill bad">${late} delayed</span>`:'All on time'],['Warehouse used',Math.round(capU/capT*100)+'%',`${capU.toLocaleString()} / ${capT.toLocaleString()} m²`],['Stock alerts',low,low?'<span class="pill warn">Below reorder point</span>':'All above reorder'],['Orders open',open,`${ORDERS.filter(o=>o.st===3).length} dispatched today`],['Returns open',rm,`${RMAS.filter(r=>r.st===2).length} awaiting inspection`]];
+  $('#strip').innerHTML=T.map(t=>`<div class="tile"><span>${t[0]}</span><b class="num">${t[1]}</b><small>${t[2]}</small></div>`).join('')}
+
+function renderMap(){const svg=$('#map');let h='';const used=new Set();
+  SHIP.forEach(s=>used.add(s.from+'-'+s.to));
+  const pairs=[['MBA','NBO'],['NBO','ELD'],['ELD','KLA'],['KLA','KGL'],['MBA','DAR'],['NBO','DAR']];
+  pairs.forEach(([a,b])=>{h+=`<line class="route" x1="${CITIES[a].x}" y1="${CITIES[a].y}" x2="${CITIES[b].x}" y2="${CITIES[b].y}"/>`});
+  SHIP.filter(s=>s.stage<4).forEach(s=>{const a=CITIES[s.from],b=CITIES[s.to];h+=`<line class="route act" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`});
+  h+=`<text x="600" y="420" text-anchor="end" style="font:italic 12px var(--body);fill:var(--muted)">Indian Ocean</text><text x="20" y="420" style="font:11px var(--mono);fill:var(--muted)">LAKE VICTORIA ◂ west</text>`;
+  Object.values(CITIES).forEach(c=>{h+=`<g class="city"><circle cx="${c.x}" cy="${c.y}" r="7"/><text x="${c.x+11}" y="${c.y-9}">${c.n}</text></g>`});
+  SHIP.filter(s=>s.stage<4&&(s.stage>0||s.p>0)||s.stage===0).forEach(s=>{if(s.stage===4)return;const a=CITIES[s.from],b=CITIES[s.to];const x=a.x+(b.x-a.x)*s.p,y=a.y+(b.y-a.y)*s.p;
+    const col=s.late?'var(--bad)':s.id===shpSel?'var(--accent)':'var(--brand)';const r=s.id===shpSel?11:8;
+    h+=`<g class="trk" data-id="${s.id}" tabindex="0" role="button" aria-label="${s.id}"><circle cx="${x}" cy="${y}" r="${r+6}" fill="${col}" opacity=".18"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="var(--surface)" stroke-width="2"/><text x="${x}" y="${y+r+14}" text-anchor="middle">${s.id.slice(4)}</text></g>`});
+  svg.innerHTML=h}
+function renderTl(){const fs=['Active','Delayed','Delivered','All'];$('#shpFilter').innerHTML=fs.map(f=>`<button class="chip ${f===shpFilt?'on':''}" data-f="${f}">${f}</button>`).join('');
+  const list=SHIP.filter(s=>shpFilt==='All'||(shpFilt==='Active'&&s.stage<4)||(shpFilt==='Delayed'&&s.late)||(shpFilt==='Delivered'&&s.stage===4));
+  $('#tl').innerHTML=list.map(s=>{const pct=Math.round((s.stage+(s.stage<4?s.p*.9:0))/4*100);const pill=s.stage===4?'<span class="pill ok">Delivered</span>':s.late?'<span class="pill bad">Delayed</span>':s.stage===0?'<span class="pill">Booked</span>':'<span class="pill info">'+STAGES[s.stage]+'</span>';
+    return`<div class="shp ${s.id===shpSel?'sel':''} ${s.late?'late':''}" data-id="${s.id}" tabindex="0"><div class="shp-top"><b class="mono">${s.id}</b>${pill}</div>
+    <div class="shp-route">${CITIES[s.from].n} → ${CITIES[s.to].n} · ${s.cargo}</div><div class="bar"><i style="width:${Math.min(100,pct)}%;${s.late?'background:var(--bad)':''}"></i></div>
+    <div class="legs">${STAGES.map((g,i)=>`<span class="${i===s.stage?'on':''}">${g}</span>`).join('')}</div>
+    <div style="font-size:12px;margin-top:6px;color:var(--muted)">ETA <b class="mono" style="color:var(--ink)">${s.eta}</b>${s.note?` · <span style="color:var(--bad)">${s.note}</span>`:''}</div></div>`}).join('')||'<p style="color:var(--muted)">No shipments match this filter.</p>'}
+function pickShp(id){shpSel=id;renderMap();renderTl();const el=$(`.shp[data-id="${id}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+$('#map').addEventListener('click',e=>{const g=e.target.closest('.trk');if(g){if(shpFilt!=='All'&&shpFilt!=='Active')shpFilt='Active';pickShp(g.dataset.id)}});
+$('#map').addEventListener('keydown',e=>{const g=e.target.closest('.trk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickShp(g.dataset.id)}});
+$('#tl').addEventListener('click',e=>{const d=e.target.closest('.shp');if(d)pickShp(d.dataset.id)});
+$('#shpFilter').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){shpFilt=b.dataset.f;renderTl()}});
+
+function renderStock(){$('#whs').innerHTML=WH.map(w=>{const pc=Math.round(w.used/w.cap*100);const c=pc>=90?'var(--bad)':pc>=80?'var(--warn)':'var(--brand)';
+  return`<div class="wh"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><h3>${w.n}</h3>${pc>=90?'<span class="pill bad">Near full</span>':pc>=80?'<span class="pill warn">High</span>':'<span class="pill ok">Space</span>'}</div>
+  <div class="cap num">${pc}%</div><div class="bar"><i style="width:${pc}%;background:${c}"></i></div><div class="split"><span>${w.used.toLocaleString()} m² used</span><span>${(w.cap-w.used).toLocaleString()} free</span></div><div class="split" style="margin-top:4px"><span>Cold room</span><span class="mono">${w.cold}% full</span></div></div>`}).join('');
+  const fs=['All','Alerts','NBO','MBA','KLA'];$('#stockFilter').innerHTML=fs.map(f=>`<button class="chip ${f===stockFilt?'on':''}" data-f="${f}">${f==='All'||f==='Alerts'?f:CITIES[f].n}</button>`).join('');
+  const rows=STOCK.filter(s=>stockFilt==='All'||(stockFilt==='Alerts'?['low','out'].includes(lvl(s)):s.site===stockFilt));
+  $('#stock').innerHTML=rows.map(s=>{const L=lvl(s);const pc=Math.min(100,s.qty/s.max*100),rp=s.rop/s.max*100;const col=L==='out'||L==='low'?'var(--bad)':L==='over'?'var(--warn)':'var(--ok)';
+    const pill={out:'<span class="pill bad">Out of stock</span>',low:'<span class="pill bad">Low stock</span>',over:'<span class="pill warn">Overstock</span>',ok:'<span class="pill ok">Healthy</span>'}[L];
+    return`<tr class="${L==='low'||L==='out'?'low':''}"><td class="mono">${s.sku}</td><td>${s.n}</td><td>${CITIES[s.site].n}</td><td class="mono">${s.qty.toLocaleString()}</td>
+    <td><div class="lvl"><div class="bar" style="position:relative"><i style="width:${pc}%;background:${col}"></i><span title="Reorder point" style="position:absolute;left:${rp}%;top:-3px;width:2px;height:12px;background:var(--ink)"></span></div><span class="mono" style="font-size:12px;color:var(--muted)">ROP ${s.rop}</span></div></td>
+    <td>${pill}</td><td>${L==='low'||L==='out'?`<button class="btn sm" data-reorder="${s.sku}">Raise PO</button>`:''}</td></tr>`}).join('')}
+$('#stockFilter').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){stockFilt=b.dataset.f;renderStock()}});
+$('#stock').addEventListener('click',e=>{const b=e.target.closest('[data-reorder]');if(!b)return;const s=STOCK.find(x=>x.sku===b.dataset.reorder);const q=s.max-s.qty;
+  b.replaceWith(Object.assign(document.createElement('span'),{className:'pill info',textContent:`PO for ${q} raised`}));toast(`Purchase order for ${q} × ${s.sku} sent to supplier`)});
+
+function renderKan(){$('#kan').innerHTML=QSTG.map((g,i)=>{const os=ORDERS.filter(o=>o.st===i);
+  return`<div class="col"><h3>${g}<span>${os.length}</span></h3>${os.map(o=>`<div class="ord"><div class="r"><b class="mono">${o.id}</b><span class="pri ${o.pri}" title="${o.pri==='hi'?'High priority':o.pri==='ex'?'Express':'Standard'}"></span></div>
+  <div class="r"><span>${o.c}</span><span class="mono" style="color:var(--muted)">${o.items} itm</span></div><div class="r"><span class="mono" style="color:var(--muted);font-size:12px">In ${o.t}</span>${i<3?`<button class="btn sm" data-adv="${o.id}" aria-label="Move ${o.id} to ${QSTG[i+1]}">${QSTG[i+1]} →</button>`:'<span class="pill ok">Out</span>'}</div></div>`).join('')}</div>`}).join('')}
+$('#kan').addEventListener('click',e=>{const b=e.target.closest('[data-adv]');if(!b)return;const o=ORDERS.find(x=>x.id===b.dataset.adv);o.st++;renderKan();renderStrip();toast(`${o.id} moved to ${QSTG[o.st]}`)});
+
+function renderRma(){$('#rmaOrder').innerHTML=[['SO-77502','Ceramic dinner set'],['SO-77511','Pressure cooker 6 L'],['SO-77520','Bamboo bath towel'],['SO-77533','Solar desk lamp']].map(o=>`<option value="${o[0]}|${o[1]}">${o[0]} · ${o[1]}</option>`).join('');
+  $('#rmas').innerHTML=RMAS.map(r=>{const sp=['','info','warn','ok'][r.st];
+    const act=r.st===0?`<button class="btn sm" data-rcol="${r.id}">Mark collected</button>`:r.st===1?`<button class="btn sm" data-rin="${r.id}">Receive</button>`:r.st===2?`<button class="btn sm primary" data-insp="${r.id}">Inspect</button>`:'';
+    return`<tr><td class="mono">${r.id}</td><td><span class="mono" style="font-size:12px;color:var(--muted)">${r.ord}</span><br>${r.item} × ${r.qty}</td><td>${r.reason}</td><td><span class="pill ${sp}">${RSTG[r.st]}</span></td>
+    <td class="mono">${r.grade||'—'}</td><td>${r.out||'—'}</td><td>${act}</td></tr>`}).join('')}
+let rmaN=3094,inspId=null;
+$('#rmaForm').addEventListener('submit',e=>{e.preventDefault();const[ord,item]=$('#rmaOrder').value.split('|');const id='RMA-'+(rmaN++);
+  RMAS.unshift({id,ord,item,qty:Math.max(1,+$('#rmaQty').value||1),reason:$('#rmaReason').value,st:0,grade:'',out:''});renderRma();renderStrip();toast(`${id} authorised · ${$('#rmaPick').value.toLowerCase()} booked`)});
+$('#rmas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rcol||b.dataset.rin){const r=RMAS.find(x=>x.id===(b.dataset.rcol||b.dataset.rin));r.st++;renderRma();renderStrip();toast(`${r.id}: ${RSTG[r.st]}`)}
+  if(b.dataset.insp){inspId=b.dataset.insp;const r=RMAS.find(x=>x.id===inspId);$('#inspTitle').textContent='Inspect '+r.id;$('#inspInfo').textContent=`${r.item} × ${r.qty} · reported: ${r.reason}`;$('#inspNote').value='';$('#insp').classList.add('on');$('input[name=grade]').focus()}});
+const closeInsp=()=>{$('#insp').classList.remove('on')};$('#inspCancel').onclick=closeInsp;$('#insp').addEventListener('click',e=>{if(e.target.id==='insp')closeInsp()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeInsp()});
+$('#inspForm').addEventListener('submit',e=>{e.preventDefault();const g=$('input[name=grade]:checked').value;const r=RMAS.find(x=>x.id===inspId);
+  r.grade=g;r.out={A:'Restocked',B:'Refurbish',C:'Recycle'}[g];r.st=3;closeInsp();renderRma();renderStrip();toast(`${r.id} graded ${g} · ${r.out.toLowerCase()}${g==='A'?' · credit sent to ERP':''}`)});
+
+/* ---------- init ---------- */
+$('#nowStamp').textContent=NOW.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Nairobi'})+' EAT';
+qqUpdate();renderWz();renderStrip();renderMap();renderTl();renderStock();renderKan();renderRma();route();
+</script>
+</body>
+</html>
